@@ -972,6 +972,17 @@ async fn run_instance<P>(
 
                                     // Do nothing and wait for window to become visible again
                                 }
+                                compositor::SurfaceError::Other => {
+                                    present_span.finish();
+
+                                    log::error!(
+                                        "Error {error:?} when presenting surface. Exiting event loop."
+                                    );
+
+                                    control_sender
+                                        .start_send(Control::Exit)
+                                        .expect("Send control action");
+                                }
                                 _ => {
                                     present_span.finish();
 
